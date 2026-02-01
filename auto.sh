@@ -17,6 +17,10 @@ set -e  # Exit immediately if any command fails
 set -u  # Treat unset variables as an error
 set -o pipefail  # Treat any failure in a pipeline as an error
 
+# ====================== Error Handling ======================
+# Trap errors and provide helpful message
+trap 'log_error "Script failed at line $LINENO. Check log file: $LOG_FILE"' ERR
+
 # ====================== Color Definitions ======================
 readonly COLOR_RED='\033[0;31m'
 readonly COLOR_GREEN='\033[0;32m'
@@ -92,8 +96,8 @@ check_ubuntu_version() {
     # Warn if not Ubuntu 25.10
     if [ "$VERSION_ID" != "$TARGET_UBUNTU_VERSION" ]; then
         log_warn "================================================"
-        log_warn "WARNING: This script is optimized for Ubuntu $TARGET_UBUNTU_VERSION"
-        log_warn "You are running: Ubuntu $VERSION_ID"
+        log_warn "WARNING: This script is optimized for Ubuntu $TARGET_UBUNTU_VERSION ($TARGET_UBUNTU_CODENAME)"
+        log_warn "You are running: Ubuntu $VERSION_ID (${UBUNTU_CODENAME:-unknown})"
         log_warn "The installation may not work as expected."
         log_warn "================================================"
         
@@ -104,9 +108,9 @@ check_ubuntu_version() {
             log_info "Installation cancelled by user"
             exit 0
         fi
-        log_info "Continuing with Ubuntu $VERSION_ID..."
+        log_info "Continuing with Ubuntu $VERSION_ID (${UBUNTU_CODENAME:-unknown})..."
     else
-        log_info "Ubuntu version verified: $TARGET_UBUNTU_VERSION (${UBUNTU_CODENAME})"
+        log_info "Ubuntu version verified: $TARGET_UBUNTU_VERSION ($TARGET_UBUNTU_CODENAME)"
     fi
 }
 
@@ -218,9 +222,13 @@ post_install_config() {
     log_info "Setting up environment variables..."
     
     # Create environment configuration file
+    # GSK_GPU_DISABLE=mipmap: Fixes memory leak issue in Clapper playback
+    # QT_QPA_PLATFORM=wayland: Required for Qt applications (e.g., SMPlayer) on Ubuntu 25.x with Wayland
     cat > /etc/profile.d/cix-env.sh << 'EOF'
 # CIX P1 Environment Variables
+# GSK_GPU_DISABLE=mipmap - Prevents memory leak in GTK4 applications using GPU
 export GSK_GPU_DISABLE=mipmap
+# QT_QPA_PLATFORM=wayland - Ensures Qt applications work correctly with Wayland compositor
 export QT_QPA_PLATFORM=wayland
 EOF
     
@@ -331,10 +339,6 @@ main() {
     verify_installation
     complete_installation
 }
-
-# ====================== Error Handling ======================
-# Trap errors and provide helpful message
-trap 'log_error "Script failed at line $LINENO. Check log file: $LOG_FILE"' ERR
 
 # ====================== Script Entry Point ======================
 # Execute main function

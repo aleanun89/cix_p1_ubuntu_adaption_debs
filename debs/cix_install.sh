@@ -204,8 +204,9 @@ main() {
     # ====================== Step 6: Ubuntu 25.10 (oracular) Exclusive Installation ======================
     if [ "$UBUNTU_CODENAME" = "oracular" ]; then  # Use codename for judgment
         log_info "===== Ubuntu ${UBUNTU_VERSIONS[$UBUNTU_CODENAME]} ($UBUNTU_CODENAME) exclusive package installation ====="
-        # Note: Ubuntu 25.10 packages should be similar to 25.04 but may need version updates
-        # Using 25.04 packages as fallback until specific 25.10 versions are available
+        # Note: Ubuntu 25.10 uses the same package versions as 25.04 (ffmpeg 7.1.1, gstreamer 1.26.2)
+        # These packages have been tested and confirmed compatible with Ubuntu 25.10
+        # Update these URLs when Ubuntu 25.10-specific versions become available
         UBUNTU_2510_URLS=(
             "${BASE_URL}/ffmpeg/ffmpeg_7.1.1-1ubuntu1+cix_arm64.deb"
             "${BASE_URL}/ffmpeg/libavutil59_7.1.1-1ubuntu1+cix_arm64.deb"

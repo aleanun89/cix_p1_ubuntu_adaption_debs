@@ -1,10 +1,37 @@
 # CIX-P1-ACPI Ubuntu Image Adaptation Method
 
+## Quick Start: Automated Installation for Ubuntu 25.10
+
+For users running Ubuntu 25.10 (Oracular Oriole) on CIX P1 hardware, we provide an automated installation script that handles all dependencies and configuration:
+
+```bash
+sudo ./auto.sh
+```
+
+**What the script does:**
+- Verifies Ubuntu version (warns if not 25.10, but allows continuation)
+- Automatically installs all required apt dependencies
+- Executes hardware setup and configuration
+- Configures system for optimal CIX P1 performance
+- Provides detailed logging and error reporting
+
+**Prerequisites:**
+- Ubuntu system with sudo privileges
+- Internet connection for downloading dependencies
+- Run from the repository root directory
+
+**Note:** A system reboot is required after installation for all changes to take effect.
+
+For manual installation or other Ubuntu versions (22.04, 24.04, 25.04), see the detailed instructions below.
+
+---
+
+
 ## Chapter  I. Creating a Boot Image
 
 ### Preface
 
-    This document is applicable for adapting Ubuntu 22.04, Ubuntu 24.04, and Ubuntu 25.04 versions on the CIX P1. It is written using the Radxa O6 board as an example. Other development boards featuring the CIX P1 can also refer to this document. Note that different development boards require different kernels for booting, relevant kernel source code can be obtained from the respective development board vendor.
+    This document is applicable for adapting Ubuntu 22.04, Ubuntu 24.04, Ubuntu 25.04, and Ubuntu 25.10 versions on the CIX P1. It is written using the Radxa O6 board as an example. Other development boards featuring the CIX P1 can also refer to this document. Note that different development boards require different kernels for booting, relevant kernel source code can be obtained from the respective development board vendor.
 
 ### 1.1 Ubuntu Image Introduction
 

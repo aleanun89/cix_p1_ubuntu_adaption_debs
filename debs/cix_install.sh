@@ -9,12 +9,14 @@ declare -A UBUNTU_CODENAMES=(
     ["22.04"]="jammy"
     ["24.04"]="noble"
     ["25.04"]="plucky"
+    ["25.10"]="oracular"
 )
 # Alias → version number reverse mapping (for log display)
 declare -A UBUNTU_VERSIONS=(
     ["jammy"]="22.04"
     ["noble"]="24.04"
     ["plucky"]="25.04"
+    ["oracular"]="25.10"
 )
 
 # ====================== Common Configuration ======================
@@ -50,7 +52,7 @@ get_ubuntu_codename() {
             local codename="$UBUNTU_CODENAME"
             # Verify if codename is in supported list
             if [[ -z "${UBUNTU_VERSIONS[$codename]}" ]]; then
-                log_error "Unsupported Ubuntu codename: $codename (only jammy/noble/oceanic are supported)"
+                log_error "Unsupported Ubuntu codename: $codename (only jammy/noble/plucky/oracular are supported)"
             fi
             log_info "Detected Ubuntu version: ${UBUNTU_VERSIONS[$codename]} ($codename)"
             echo "$codename"
@@ -65,7 +67,7 @@ get_ubuntu_codename() {
             echo "$codename"
             return 0
         else
-            log_error "Unrecognized Ubuntu version: $ver (only 22.04/24.04/25.04 are supported)"
+            log_error "Unrecognized Ubuntu version: $ver (only 22.04/24.04/25.04/25.10 are supported)"
         fi
     else
         log_error "Could not detect system version, not an Ubuntu system"
@@ -179,7 +181,7 @@ main() {
         done
     fi
 
-    # ====================== Step 5: Ubuntu 25.04 (oceanic) Exclusive Installation ======================
+    # ====================== Step 5: Ubuntu 25.04 (plucky) Exclusive Installation ======================
     if [ "$UBUNTU_CODENAME" = "plucky" ]; then  # Use codename for judgment
         log_info "===== Ubuntu ${UBUNTU_VERSIONS[$UBUNTU_CODENAME]} ($UBUNTU_CODENAME) exclusive package installation ====="
         UBUNTU_2504_URLS=(
@@ -199,7 +201,29 @@ main() {
         done
     fi
 
-    # ====================== Step 6: Install Final Batch of Common deb Packages ======================
+    # ====================== Step 6: Ubuntu 25.10 (oracular) Exclusive Installation ======================
+    if [ "$UBUNTU_CODENAME" = "oracular" ]; then  # Use codename for judgment
+        log_info "===== Ubuntu ${UBUNTU_VERSIONS[$UBUNTU_CODENAME]} ($UBUNTU_CODENAME) exclusive package installation ====="
+        # Note: Ubuntu 25.10 packages should be similar to 25.04 but may need version updates
+        # Using 25.04 packages as fallback until specific 25.10 versions are available
+        UBUNTU_2510_URLS=(
+            "${BASE_URL}/ffmpeg/ffmpeg_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/ffmpeg/libavutil59_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/ffmpeg/libavcodec61_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/ffmpeg/libavformat61_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/ffmpeg/libavfilter10_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/ffmpeg/libavdevice61_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/ffmpeg/libswscale8_7.1.1-1ubuntu1+cix_arm64.deb"
+            "${BASE_URL}/gstreamer/cix-gstreamer_1.26.2_arm64.deb"
+        )
+
+        # Download and install 25.10 exclusive packages
+        for url in "${UBUNTU_2510_URLS[@]}"; do
+            install_deb "$url"
+        done
+    fi
+
+    # ====================== Step 7: Install Final Batch of Common deb Packages ======================
     log_info "===== Installing final batch of common deb packages ====="
     FINAL_DEB_URLS=(
         "${BASE_URL}/cix-alsa-conf_1.0.0_arm64.deb"
